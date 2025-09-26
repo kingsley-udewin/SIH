@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hackaholics Digi Prescriber - Advanced Doctor Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header/Navigation Bar -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="header-left">
+                <div class="logo-section">
+                    <i class="fas fa-briefcase-medical header-logo-icon"></i>
+                    <div class="title-section">
+                        <h1 class="app-title">Hackaholics Digi Prescriber</h1>
+                        <p class="app-tagline">Digital Prescription Dashboard for Doctors</p>
+                    </div>
+                </div>
+                <div class="global-search">
+                    <input type="text" id="globalSearch" placeholder="Search patients, medicines..." class="global-search-input">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="notifications-center">
+                    <button class="notification-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge">3</span>
+                    </button>
+                    <div class="notifications-dropdown" id="notificationsDropdown">
+                        <div class="notification-header">
+                            <h4>Notifications</h4>
+                            <button class="clear-all-btn">Clear All</button>
+                        </div>
+                        <div class="notifications-list">
+                            <div class="notification-item critical">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div class="notification-content">
+                                    <p>Drug interaction alert for Bob Smith</p>
+                                    <small>2 minutes ago</small>
+                                </div>
+                            </div>
+                            <div class="notification-item info">
+                                <i class="fas fa-user-plus"></i>
+                                <div class="notification-content">
+                                    <p>New patient Diana Wilson added</p>
+                                    <small>5 minutes ago</small>
+                                </div>
+                            </div>
+                            <div class="notification-item warning">
+                                <i class="fas fa-clock"></i>
+                                <div class="notification-content">
+                                    <p>5 follow-ups pending today</p>
+                                    <small>15 minutes ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="real-time-clock">
+                    <div class="time-display" id="currentTime">11:00 PM</div>
+                    <div class="date-display" id="currentDate">Jan 25, 2025</div>
+                </div>
+                
+                <div class="doctor-profile">
+                    <div class="profile-avatar">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%234A90E2'/%3E%3Ctext x='20' y='26' text-anchor='middle' fill='white' font-family='Inter' font-size='14' font-weight='600'%3ESJ%3C/text%3E%3C/svg%3E" alt="Dr. Sarah Johnson">
+                    </div>
+                    <div class="profile-info">
+                        <div class="doctor-name">Dr. Sarah Johnson</div>
+                        <div class="doctor-specialty">Internal Medicine</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-users"></i> Patient Management</h3>
+            </div>
+            
+            <!-- Quick Statistics -->
+            <div class="quick-stats">
+                <div class="stat-item">
+                    <div class="stat-icon patients"><i class="fas fa-user-friends"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalPatients">12</div>
+                        <div class="stat-label">Patients Today</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon prescriptions"><i class="fas fa-prescription"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="totalPrescriptions">28</div>
+                        <div class="stat-label">Prescriptions</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon critical"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="criticalCases">3</div>
+                        <div class="stat-label">Critical Cases</div>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon followups"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-number" id="followUpsPending">5</div>
+                        <div class="stat-label">Follow-ups</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Search and Filters -->
+            <div class="patient-search-section">
+                <div class="search-container">
+                    <input type="text" id="patientSearch" placeholder="Search patients..." class="patient-search-input">
+                    <i class="fas fa-search"></i>
+                </div>
+                
+                <div class="filter-section">
+                    <label>Filter by:</label>
+                    <select id="patientFilter" class="filter-select">
+                        <option value="all">All Patients</option>
+                        <option value="critical">Critical Cases</option>
+                        <option value="new">New Patients</option>
+                        <option value="follow-up">Follow-up Required</option>
+                        <option value="stable">Stable</option>
+                    </select>
+                </div>
+                
+                <div class="sort-section">
+                    <label>Sort by:</label>
+                    <select id="patientSort" class="sort-select">
+                        <option value="name">Alphabetical</option>
+                        <option value="lastVisit">Last Visit</option>
+                        <option value="priority">Priority</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Patient List -->
+            <div class="patient-list" id="patientList">
+                <!-- Patient cards will be populated here -->
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Patient Details Header -->
+            <div class="patient-details-header" id="patientDetailsHeader" style="display: none;">
+                <div class="patient-profile-card">
+                    <div class="patient-avatar-large" id="selectedPatientAvatar">AJ</div>
+                    <div class="patient-primary-info">
+                        <h2 id="selectedPatientName">Alice Johnson</h2>
+                        <div class="patient-meta">
+                            <span class="patient-age" id="selectedPatientAge">34 years old</span>
+                            <span class="patient-gender" id="selectedPatientGender">Female</span>
+                            <span class="patient-id" id="selectedPatientId">BC-4429887</span>
+                        </div>
+                        <div class="patient-condition-tag" id="selectedPatientCondition">Hypertension</div>
+                    </div>
+                    <div class="patient-secondary-info">
+                        <div class="info-row">
+                            <span class="info-label">Last Visit:</span>
+                            <span class="info-value" id="selectedPatientLastVisit">January 23, 2025</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Next Appointment:</span>
+                            <span class="info-value" id="selectedPatientNextAppt">January 25, 2025 2:00 PM</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Allergies:</span>
+                            <span class="info-value allergies" id="selectedPatientAllergies">Penicillin, Shellfish</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Emergency Contact:</span>
+                            <span class="info-value" id="selectedPatientEmergency">John Johnson (555-0101)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Prescription Management Panel -->
+                <div class="prescription-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-prescription"></i> Smart Prescription Management</h3>
+                        <div class="panel-actions">
+                            <button class="btn btn-secondary" id="undoBtn" disabled>
+                                <i class="fas fa-undo"></i> Undo
+                            </button>
+                            <button class="btn btn-secondary" id="redoBtn" disabled>
+                                <i class="fas fa-redo"></i> Redo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <form class="prescription-form" id="prescriptionForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="medicineName">Medicine Name</label>
+                                <div class="autocomplete-container">
+                                    <input type="text" id="medicineName" class="form-control" placeholder="Start typing medicine name..." autocomplete="off" required>
+                                    <div class="autocomplete-suggestions" id="medicineSuggestions"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Quick Prescribe</label>
+                                <div class="quick-prescribe-buttons">
+                                    <button type="button" class="quick-btn" data-medicine="Paracetamol" data-dosage="500mg">Paracetamol 500mg</button>
+                                    <button type="button" class="quick-btn" data-medicine="Amoxicillin" data-dosage="500mg">Amoxicillin 500mg</button>
+                                    <button type="button" class="quick-btn" data-medicine="Lisinopril" data-dosage="10mg">Lisinopril 10mg</button>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="dosage">Dosage</label>
+                                <div class="dosage-pills">
+                                    <button type="button" class="pill-btn" data-dosage="100mg">100mg</button>
+                                    <button type="button" class="pill-btn" data-dosage="250mg">250mg</button>
+                                    <button type="button" class="pill-btn" data-dosage="500mg">500mg</button>
+                                    <button type="button" class="pill-btn" data-dosage="1000mg">1000mg</button>
+                                    <input type="text" id="customDosage" placeholder="Custom" class="custom-dosage">
+                                </div>
+                                <input type="hidden" id="selectedDosage" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Frequency</label>
+                                <div class="frequency-schedule">
+                                    <button type="button" class="schedule-btn" data-frequency="Once daily">
+                                        <i class="fas fa-sun"></i>
+                                        <span>Once Daily</span>
+                                    </button>
+                                    <button type="button" class="schedule-btn" data-frequency="Twice daily">
+                                        <i class="fas fa-sun"></i><i class="fas fa-moon"></i>
+                                        <span>Twice Daily</span>
+                                    </button>
+                                    <button type="button" class="schedule-btn" data-frequency="Three times daily">
+                                        <i class="fas fa-sun"></i><i class="fas fa-sun"></i><i class="fas fa-moon"></i>
+                                        <span>3x Daily</span>
+                                    </button>
+                                    <button type="button" class="schedule-btn" data-frequency="As needed">
+                                        <i class="fas fa-clock"></i>
+                                        <span>As Needed</span>
+                                    </button>
+                                </div>
+                                <input type="hidden" id="selectedFrequency" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="duration">Duration</label>
+                                <div class="duration-input-group">
+                                    <input type="number" id="duration" class="form-control" min="1" max="365" placeholder="7" required>
+                                    <span class="input-suffix">days</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="specialInstructions">Special Instructions</label>
+                                <textarea id="specialInstructions" class="form-control" rows="3" placeholder="Take with food, monitor blood pressure, etc."></textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Drug Interaction Alerts -->
+                        <div class="interaction-alerts" id="interactionAlerts" style="display: none;">
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div class="alert-content">
+                                    <strong>Drug Interaction Warning</strong>
+                                    <p id="interactionMessage">Potential interaction detected with existing medications.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-prescribe">
+                            <i class="fas fa-plus-circle"></i>
+                            Prescribe Medicine
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Real-time Prescription Preview -->
+                <div class="prescription-preview" id="prescriptionPreview" style="display: none;">
+                    <div class="preview-header">
+                        <h4><i class="fas fa-eye"></i> Prescription Preview</h4>
+                        <button class="btn btn-outline btn-sm" id="generateQR">
+                            <i class="fas fa-qrcode"></i> Generate QR
+                        </button>
+                    </div>
+                    <div class="preview-content">
+                        <!-- Preview content will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Active Prescriptions -->
+                <div class="active-prescriptions" id="activePrescriptions" style="display: none;">
+                    <div class="section-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Active Prescriptions</h3>
+                        <div class="prescription-count-badge" id="prescriptionCount">0</div>
+                    </div>
+                    <div class="prescriptions-grid" id="prescriptionsGrid">
+                        <!-- Prescription cards will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel - Timeline & Analytics -->
+        <aside class="right-panel">
+            <!-- Interactive Timeline -->
+            <div class="timeline-section">
+                <div class="timeline-header">
+                    <h4><i class="fas fa-history"></i> Medical Timeline</h4>
+                    <div class="timeline-controls">
+                        <select id="timelineFilter" class="timeline-filter">
+                            <option value="all">All Events</option>
+                            <option value="prescription">Prescriptions</option>
+                            <option value="appointment">Appointments</option>
+                            <option value="lab">Lab Results</option>
+                        </select>
+                        <select id="timelineZoom" class="timeline-zoom">
+                            <option value="1month">1 Month</option>
+                            <option value="3months">3 Months</option>
+                            <option value="6months">6 Months</option>
+                            <option value="1year" selected>1 Year</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="timeline-container" id="timelineContainer">
+                    <div class="timeline-placeholder">
+                        <i class="fas fa-user-clock"></i>
+                        <p>Select a patient to view medical timeline</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard -->
+            <div class="analytics-section">
+                <div class="analytics-header">
+                    <h4><i class="fas fa-chart-bar"></i> Analytics Dashboard</h4>
+                </div>
+                
+                <div class="analytics-grid">
+                    <!-- Prescription Trends Chart -->
+                    <div class="chart-container">
+                        <h5>Prescription Trends</h5>
+                        <div class="chart-wrapper" style="position: relative; height: 200px;">
+                            <canvas id="prescriptionTrendsChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Top Medicines Chart -->
+                    <div class="chart-container">
+                        <h5>Most Prescribed</h5>
+                        <div class="chart-wrapper" style="position: relative; height: 200px;">
+                            <canvas id="topMedicinesChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Category Distribution -->
+                    <div class="chart-container">
+                        <h5>Category Distribution</h5>
+                        <div class="chart-wrapper" style="position: relative; height: 200px;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Analytics Insights -->
+                    <div class="insights-panel">
+                        <h5>Today's Insights</h5>
+                        <div class="insight-item">
+                            <i class="fas fa-arrow-up text-success"></i>
+                            <span>15% increase in prescriptions this week</span>
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-exclamation-triangle text-warning"></i>
+                            <span>3 drug interaction alerts</span>
+                        </div>
+                        <div class="insight-item">
+                            <i class="fas fa-clock text-info"></i>
+                            <span>Average consultation: 12 minutes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Modals and Overlays -->
+    <!-- Drug Interaction Modal -->
+    <div class="modal hidden" id="interactionModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4><i class="fas fa-exclamation-triangle text-danger"></i> Drug Interaction Alert</h4>
+                <button class="modal-close" id="closeInteractionModal"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="interaction-details">
+                    <p><strong>Potential Interaction Detected:</strong></p>
+                    <div class="interaction-drugs">
+                        <span class="drug-name" id="interactionDrug1">Lisinopril</span>
+                        <i class="fas fa-arrows-alt-h"></i>
+                        <span class="drug-name" id="interactionDrug2">Metformin</span>
+                    </div>
+                    <div class="severity-level severe">
+                        <span class="severity-label">Severity: Major</span>
+                    </div>
+                    <p class="interaction-description" id="interactionDescription">
+                        These medications may interact and require dosage adjustment or monitoring.
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="proceedAnyway">Proceed Anyway</button>
+                <button class="btn btn-primary" id="adjustPrescription">Adjust Prescription</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="toast toast-success" id="successToast">
+        <div class="toast-content">
+            <i class="fas fa-check-circle"></i>
+            <span id="toastMessage">Prescription added successfully!</span>
+        </div>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Error Toast -->
+    <div class="toast toast-error" id="errorToast">
+        <div class="toast-content">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="errorToastMessage">An error occurred</span>
+        </div>
+        <button class="toast-close"><i class="fas fa-times"></i></button>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-ring"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

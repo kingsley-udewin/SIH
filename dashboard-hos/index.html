@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IV Drip Monitoring System - NextGen Hospital Control Center</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Header HUD -->
+        <header class="hud-header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <span>IV Monitor 3D</span>
+                </div>
+                <div class="system-time" id="systemTime"></div>
+            </div>
+            
+            <div class="header-center">
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalDrips">12</div>
+                        <div class="stat-label">Drips Running</div>
+                    </div>
+                    <div class="stat-card warning">
+                        <div class="stat-value" id="endingSoon">4</div>
+                        <div class="stat-label">Ending Soon</div>
+                    </div>
+                    <div class="stat-card critical">
+                        <div class="stat-value" id="activeAlerts">6</div>
+                        <div class="stat-label">Active Alerts</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="cloud-status connected" id="cloudStatus">
+                    <div class="cloud-orb"></div>
+                    <span>CONNECTED</span>
+                </div>
+                <div class="filter-toggles">
+                    <button class="filter-toggle active" data-filter="all">ALL</button>
+                    <button class="filter-toggle" data-filter="critical">CRITICAL</button>
+                    <button class="filter-toggle" data-filter="warning">WARNING</button>
+                </div>
+                <!-- Neural Assistant Button -->
+                <button class="neural-assistant-btn" id="neuralAssistantBtn">
+                    <i class="fas fa-brain"></i>
+                    <span>ARIA</span>
+                    <div class="assistant-pulse"></div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Alert Notifications -->
+        <div class="alerts-container" id="alertsContainer"></div>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-main">
+            <!-- Room Grid View (New Primary View) -->
+            <div class="room-grid-container" id="roomGridContainer">
+                <div class="room-grid-header">
+                    <h2>Hospital Room Status Monitor</h2>
+                    <div class="status-legend">
+                        <div class="legend-item">
+                            <div class="legend-indicator stable"></div>
+                            <span>Normal</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-indicator warning"></div>
+                            <span>Warning</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-indicator critical"></div>
+                            <span>Critical</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="room-grid-3d" id="roomGrid3D">
+                    <!-- 3D Room cards will be generated here -->
+                </div>
+            </div>
+
+            <!-- Traditional Patient Grid View (Secondary View) -->
+            <div class="patient-grid-container hidden" id="patientGridContainer">
+                <button class="back-to-rooms-btn" id="backToRoomsBtn">
+                    <i class="fas fa-th-large"></i>
+                    <span>Back to Room Grid</span>
+                </button>
+                <div class="room-grid" id="roomGrid">
+                    <!-- Patient room cards will be generated here -->
+                </div>
+            </div>
+
+            <!-- Detailed Patient View -->
+            <div class="patient-detail-view hidden" id="patientDetailView">
+                <button class="back-button" id="backButton">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back to Rooms</span>
+                </button>
+                <div class="detail-content" id="detailContent">
+                    <!-- Detailed patient information will be populated here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Nurse Interaction Panel -->
+        <div class="nurse-panel" id="nursePanel">
+            <div class="nurse-call-floating" id="nurseCallButton">
+                <i class="fas fa-user-nurse"></i>
+                <span>Call Nurse</span>
+                <div class="ripple-effect"></div>
+            </div>
+        </div>
+
+        <!-- Neural Assistant Panel -->
+        <div class="neural-assistant-panel hidden" id="neuralAssistantPanel">
+            <div class="assistant-content">
+                <div class="assistant-header">
+                    <div class="assistant-avatar">
+                        <i class="fas fa-brain"></i>
+                        <div class="neural-network">
+                            <div class="neural-node"></div>
+                            <div class="neural-node"></div>
+                            <div class="neural-node"></div>
+                        </div>
+                    </div>
+                    <div class="assistant-info">
+                        <span class="assistant-name">ARIA</span>
+                        <span class="assistant-version">Neural Assistant v2.1</span>
+                    </div>
+                    <button class="close-assistant" id="closeAssistant">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <div class="assistant-messages" id="assistantMessages">
+                    <div class="assistant-message system">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <span>Hello! I'm ARIA, your Neural Assistant. I can help you monitor rooms, filter alerts, and manage patient care. Try asking me about critical rooms or drips ending soon.</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="assistant-input-container">
+                    <div class="assistant-suggestions" id="assistantSuggestions">
+                        <button class="suggestion-pill" data-query="Which rooms need refill?">Which rooms need refill?</button>
+                        <button class="suggestion-pill" data-query="Show critical alerts">Show critical alerts</button>
+                        <button class="suggestion-pill" data-query="How many drips ending soon?">Ending soon count</button>
+                    </div>
+                    <div class="assistant-input">
+                        <input type="text" placeholder="Ask about rooms, patients, or alerts..." id="assistantInput">
+                        <button id="assistantSend">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                        <div class="voice-input-btn" id="voiceInputBtn">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="loading-text">Initializing 3D Room Navigation System...</div>
+            </div>
+        </div>
+
+        <!-- Background Particles -->
+        <div class="background-particles" id="backgroundParticles"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
